@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galeria Eeep — Versão Profissional</title>
+
+<!-- Fonte -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+<!-- Ícones -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+<style>
+/* =========================
+   RESET & VARIÁVEIS
+========================= */
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+--bg:#0e111a;
+--text:#fff;
+--card:rgba(255,255,255,.06);
+--sidebar:rgba(20,22,35,.6);
+--accent:#7b5eff;
+}
+
+body.light{
+--bg:#f3f4f7;
+--text:#222;
+--card:rgba(255,255,255,.9);
+--sidebar:rgba(255,255,255,.85);
+}
+
+/* =========================
+   BASE
+========================= */
+body{
+font-family:Inter,sans-serif;
+background:var(--bg);
+color:var(--text);
+height:100vh;
+display:flex;
+overflow:hidden;
+transition:.3s;
+}
+
+/* =========================
+   TOPBAR
+========================= */
+.topbar{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:70px;
+background:var(--sidebar);
+backdrop-filter:blur(12px);
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:0 25px;
+z-index:20;
+transition:.3s;
+}
+
+.logo{font-size:24px;font-weight:900}
+.logo span{color:var(--accent)}
+
+.actions{display:flex;gap:12px;align-items:center}
+.actions input{
+padding:10px 14px;
+border-radius:8px;
+border:none;
+outline:none;
+background:var(--card);
+color:var(--text);
+width:200px;
+}
+
+.circle-btn{
+width:36px;height:36px;
+border-radius:50%;
+border:none;
+background:var(--card);
+color:var(--text);
+cursor:pointer;
+transition:.2s;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.circle-btn:hover{transform:scale(1.1)}
+.circle-btn.danger:hover{background:#ff3d3d}
+
+/* =========================
+   SIDEBAR
+========================= */
+.sidebar{
+width:260px;
+background:var(--sidebar);
+backdrop-filter:blur(10px);
+padding:90px 20px;
+}
+
+.sidebar h2{margin-bottom:15px}
+
+.sidebar ul{list-style:none}
+
+.sidebar li{
+padding:12px;
+margin-bottom:10px;
+border-radius:10px;
+background:var(--card);
+cursor:pointer;
+display:flex;
+gap:10px;
+align-items:center;
+transition:.3s;
+}
+
+.sidebar li.active,
+.sidebar li:hover{background:var(--accent)}
+
+.upload-label{
+margin-top:25px;
+padding:18px;
+border:2px dashed var(--accent);
+border-radius:12px;
+cursor:pointer;
+text-align:center;
+background:rgba(123,94,255,.15);
+transition:.3s;
+}
+
+.upload-label:hover{background:rgba(123,94,255,.25)}
+.upload-label input{display:none}
+.drop-hint{font-size:12px;opacity:.7}
+
+/* =========================
+   GALLERY
+========================= */
+.gallery{
+flex:1;
+margin-left:260px;
+padding:90px 25px;
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+gap:18px;
+overflow-y:auto;
+}
+
+.card{
+background:var(--card);
+border-radius:14px;
+padding:12px;
+cursor:pointer;
+backdrop-filter:blur(8px);
+transition:.25s;
+position:relative;
+}
+
+.card:hover{transform:translateY(-6px) scale(1.03)}
+
+.card img,
+.card video{
+width:100%;
+border-radius:10px;
+object-fit:cover;
+}
+
+.fileName{
+margin-top:10px;
+font-size:14px;
+text-align:center;
+word-break:break-word;
+}
+
+.delete-btn{
+position:absolute;
+top:8px;
+right:8px;
+border:none;
+border-radius:8px;
+padding:6px;
+background:rgba(255,0,0,.7);
+color:#fff;
+cursor:pointer;
+display:none;
+}
+
+.card:hover .delete-btn{display:block}
+
+/* =========================
+   LIGHTBOX
+========================= */
+.lightbox{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.85);
+display:none;
+justify-content:center;
+align-items:center;
+z-index:50;
+}
+
+#lightboxContent{
+max-width:80%;
+max-height:85%;
+}
+
+#closeLightbox{
+position:absolute;
+top:25px;
+right:35px;
+font-size:45px;
+color:#fff;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar" id="topbar">
+<h1 class="logo"><i class="fa-solid fa-photo-film"></i> Galeria <span>Eeep</span></h1>
+<div class="actions">
+<input id="searchInput" placeholder="Buscar...">
+<button id="toggleTheme" class="circle-btn"><i class="fa-solid fa-moon"></i></button>
+<button id="clearGallery" class="circle-btn danger"><i class="fa-solid fa-trash"></i></button>
+</div>
+</header>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+<h2>Filtros</h2>
+<ul>
+<li data-filter="all" class="active"><i class="fa-solid fa-layer-group"></i> Todos</li>
+<li data-filter="image"><i class="fa-solid fa-image"></i> Imagens</li>
+<li data-filter="video"><i class="fa-solid fa-video"></i> Vídeos</li>
+<li data-filter="audio"><i class="fa-solid fa-music"></i> Áudios</li>
+<li data-filter="pdf"><i class="fa-solid fa-file-pdf"></i> PDFs</li>
+<li data-filter="other"><i class="fa-solid fa-file"></i> Outros</li>
+</ul>
+
+<label class="upload-label" id="uploadArea">
+<input type="file" id="fileInput" multiple>
+<i class="fa-solid fa-cloud-arrow-up"></i> Enviar arquivos
+<p class="drop-hint">Arraste e solte aqui</p>
+</label>
+</aside>
+
+<!-- GALLERY -->
+<main class="gallery" id="gallery"></main>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+<span id="closeLightbox">&times;</span>
+<div id="lightboxContent"></div>
+</div>
+
+<script>
+let db,gallery=document.getElementById("gallery"),searchInput=document.getElementById("searchInput");
+
+/* =========================
+   INDEXEDDB
+========================= */
+let request=indexedDB.open("GaleriaEeepDB",2);
+
+request.onupgradeneeded=e=>{
+db=e.target.result;
+if(!db.objectStoreNames.contains("files"))
+db.createObjectStore("files",{keyPath:"id",autoIncrement:true});
+};
+
+request.onsuccess=e=>{db=e.target.result;loadFiles()};
+
+/* =========================
+   UPLOAD
+========================= */
+fileInput.onchange=e=>[...e.target.files].forEach(saveFile);
+
+function saveFile(file){
+let r=new FileReader();
+r.onload=ev=>{
+let tx=db.transaction("files","readwrite").objectStore("files");
+tx.add({name:file.name,type:file.type,data:ev.target.result});
+tx.transaction.oncomplete=loadFiles;
+};
+r.readAsDataURL(file);
+}
+
+/* =========================
+   LOAD
+========================= */
+function loadFiles(){
+gallery.innerHTML="";
+db.transaction("files").objectStore("files").openCursor().onsuccess=e=>{
+let c=e.target.result;
+if(c){createCard(c.value);c.continue()}
+};
+}
+
+/* =========================
+   CARD
+========================= */
+function createCard(file){
+let d=document.createElement("div");
+d.className="card";
+d.dataset.type=detectType(file.type);
+
+let preview=file.type.includes("image")?`<img src="${file.data}">`:
+file.type.includes("video")?`<video src="${file.data}" muted></video>`:
+file.type.includes("audio")?`<i class="fa-solid fa-music" style="font-size:70px"></i>`:
+file.type.includes("pdf")?`<i class="fa-solid fa-file-pdf" style="font-size:70px"></i>`:
+`<i class="fa-solid fa-file" style="font-size:70px"></i>`;
+
+d.innerHTML=`
+${preview}
+<p class="fileName">${file.name}</p>
+<button class="delete-btn"><i class="fa-solid fa-trash"></i></button>
+`;
+
+d.onclick=()=>openLightbox(file);
+d.querySelector(".delete-btn").onclick=e=>{
+e.stopPropagation();
+db.transaction("files","readwrite").objectStore("files").delete(file.id).onsuccess=loadFiles;
+};
+
+gallery.appendChild(d);
+}
+
+function detectType(t){
+if(t.includes("image"))return"image";
+if(t.includes("video"))return"video";
+if(t.includes("audio"))return"audio";
+if(t.includes("pdf"))return"pdf";
+return"other";
+}
+
+/* =========================
+   FILTER & SEARCH
+========================= */
+document.querySelectorAll(".sidebar li").forEach(li=>{
+li.onclick=function(){
+document.querySelector(".sidebar li.active").classList.remove("active");
+this.classList.add("active");
+let f=this.dataset.filter;
+document.querySelectorAll(".card").forEach(c=>{
+c.style.display=f==="all"||c.dataset.type===f?"block":"none";
+});
+};
+});
+
+searchInput.oninput=function(){
+let t=this.value.toLowerCase();
+document.querySelectorAll(".card").forEach(c=>{
+c.style.display=c.innerText.toLowerCase().includes(t)?"block":"none";
+});
+};
+
+/* =========================
+   LIGHTBOX
+========================= */
+function openLightbox(file){
+lightboxContent.innerHTML=
+file.type.includes("image")?`<img src="${file.data}" style="width:100%">`:
+file.type.includes("video")?`<video src="${file.data}" controls style="width:100%"></video>`:
+file.type.includes("audio")?`<audio src="${file.data}" controls></audio>`:
+`<embed src="${file.data}" type="application/pdf" width="100%" height="600">`;
+lightbox.style.display="flex";
+}
+closeLightbox.onclick=()=>lightbox.style.display="none";
+
+/* =========================
+   THEME
+========================= */
+toggleTheme.onclick=()=>document.body.classList.toggle("light");
+
+/* =========================
+   CLEAR ALL
+========================= */
+clearGallery.onclick=()=>{
+if(confirm("Apagar todos os arquivos?"))
+db.transaction("files","readwrite").objectStore("files").clear().onsuccess=loadFiles;
+};
+
+/* =========================
+   DRAG & DROP
+========================= */
+uploadArea.ondragover=e=>{e.preventDefault();uploadArea.style.background="rgba(123,94,255,.35)"};
+uploadArea.ondragleave=()=>uploadArea.style.background="rgba(123,94,255,.15)";
+uploadArea.ondrop=e=>{
+e.preventDefault();
+uploadArea.style.background="rgba(123,94,255,.15)";
+[...e.dataTransfer.files].forEach(saveFile);
+};
+
+/* =========================
+   TOPBAR HIDE
+========================= */
+let lastScroll=0;
+gallery.onscroll=()=>{
+let c=gallery.scrollTop;
+topbar.style.top=c>lastScroll?"-80px":"0";
+lastScroll=c;
+};
+</script>
+</body>
+</html>
+
